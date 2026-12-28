@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="An offline-first habit tracker and challenge planner.">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./assets/icon-192.png">
+  <link rel="apple-touch-icon" href="./assets/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+  <title>HabitFlow</title>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">H</div>
+        <div><div class="brand-name">HabitFlow</div><div class="brand-sub">Small steps. Real progress.</div></div>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" id="themeToggle" aria-label="Toggle theme" title="Toggle theme">☾</button>
+        <button class="icon-btn" id="settingsBtn" aria-label="Settings" title="Settings">⚙</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="welcome-row">
+        <div>
+          <p class="eyebrow" id="todayLabel">YOUR DAY</p>
+          <h1 id="greeting">Make today count.</h1>
+          <p class="muted" id="dateLabel"></p>
+        </div>
+        <div class="today-ring" id="todayRing"><div><strong id="todayPct">0%</strong><span>today</span></div></div>
+      </section>
+
+      <nav class="tabs" aria-label="Main navigation">
+        <button class="tab active" data-view="tracking">Tracking</button>
+        <button class="tab" data-view="challenges">Challenges</button>
+      </nav>
+
+      <section class="view active" id="view-tracking">
+        <div class="section-heading">
+          <div><p class="eyebrow">YOUR ROUTINE</p><h2>Daily habits</h2></div>
+          <button class="primary-btn" id="addHabitBtn">＋ Add habit</button>
+        </div>
+        <div class="summary-grid" id="trackingSummary"></div>
+        <div class="date-strip date-strip-new">
+          <div class="selected-date"><strong id="selectedDateTitle">Today</strong><span id="selectedDateSub"></span></div>
+          <div class="date-scroller" id="dateScroller" aria-label="Choose a day"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div><h3>Habit checklist</h3><p class="muted small">Tap a circle to mark a habit complete.</p></div><span class="count-pill" id="habitCount">0 habits</span></div>
+          <div id="habitList" class="habit-list"></div>
+          <div class="empty-state" id="emptyHabits"><div class="empty-icon">✦</div><h3>Your routine starts here</h3><p>Add your first habit and build momentum one day at a time.</p><button class="primary-btn" id="emptyAddHabit">＋ Create a habit</button></div>
+        </div>
+        <div class="section-heading lower"><div><p class="eyebrow">YOUR PROGRESS</p><h2>Daily productivity</h2></div><span class="muted small">Completed / total habits</span></div>
+        <div class="card graph-card"><div class="graph-top"><div><strong id="todayGraphValue">0 / 0</strong><span class="muted small"> selected day</span></div><span class="graph-caption">Last 7 days</span></div><div id="trackingGraph" class="bar-chart"></div></div>
+        <div id="archivedHabitSection" class="stats-block" hidden><h3>Archived habits · history</h3><div id="archivedHabitList"></div></div>
+      </section>
+
+      <section class="view" id="view-challenges">
+        <div class="section-heading">
+          <div><p class="eyebrow">COMMIT TO SOMETHING</p><h2>Your challenges</h2></div>
+          <button class="primary-btn" id="addChallengeBtn">＋ New challenge</button>
+        </div>
+        <div class="challenge-intro"><div class="challenge-spark">✦</div><div><strong>Make a promise to yourself.</strong><p>Choose a time period, add routines, and track every step.</p></div></div>
+        <div id="challengeList" class="challenge-list"></div>
+        <div id="archivedChallengeSection" class="stats-block" hidden><h3>Archived challenge routines · history</h3><div id="archivedChallengeList"></div></div>
+        <div class="empty-state" id="emptyChallenges"><div class="empty-icon">◎</div><h3>Start your first challenge</h3><p>Set a goal, choose your habits, and watch your progress grow.</p><button class="primary-btn" id="emptyAddChallenge">＋ Create a challenge</button></div>
+      </section>
+
+
+    </main>
+
+    <footer class="bottom-note">Your progress is saved on this device <span>•</span> Works offline</footer>
+  </div>
+
+  <div class="install-banner" id="installBanner" hidden>
+    <div class="install-symbol">↓</div><div class="install-copy"><strong>Install HabitFlow</strong><span>Add it to your home screen for a better experience.</span></div>
+    <button class="primary-btn compact" id="installBtn">Install</button><button class="close-btn" id="closeInstall" aria-label="Dismiss">×</button>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Habit / challenge editor -->
+  <div class="modal-backdrop" id="editorModal" hidden>
+    <div class="modal">
+      <div class="modal-header"><div><p class="eyebrow" id="editorEyebrow">NEW ITEM</p><h2 id="editorTitle">Add habit</h2></div><button class="close-btn" data-close="editorModal">×</button></div>
+      <form id="editorForm">
+        <label id="nameLabel">Habit name<input id="itemName" maxlength="60" placeholder="e.g. Read 10 pages" required></label>
+        <div id="challengeFields" hidden>
+          <label>Description <span class="optional">(optional)</span><textarea id="challengeDescription" rows="2" placeholder="What do you want to achieve?"></textarea></label>
+          <div class="form-row"><label>Start date<input type="date" id="challengeStart" required></label><label>End date<input type="date" id="challengeEnd" required></label></div>
+          <label>Challenge habits <span class="optional">(one per line)</span><textarea id="challengeHabits" rows="4" placeholder="Exercise @ 07:00&#10;Read 10 pages&#10;Drink enough water @ 21:00"></textarea></label>
+        </div>
+        <div id="habitFields">
+          <div class="form-row"><label>Reminder time<input type="time" id="reminderTime"></label><label>Reminder interval<select id="snoozeInterval"><option value="5">5 minutes</option><option value="10" selected>10 minutes</option><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="60">60 minutes</option></select></label></div>
+          <div class="toggle-row"><div><strong>Daily reminder</strong><span class="muted small">Notify me at the selected time</span></div><label class="switch"><input type="checkbox" id="reminderEnabled"><span></span></label></div>
+          <div class="toggle-row"><div><strong>Vibration</strong><span class="muted small">Vibrate when supported by the device</span></div><label class="switch"><input type="checkbox" id="vibrationEnabled" checked><span></span></label></div>
+        </div>
+        <div class="modal-actions"><button type="button" class="secondary-btn" data-close="editorModal">Cancel</button><button type="submit" class="primary-btn">Save</button></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Challenge details -->
+  <div class="modal-backdrop" id="challengeModal" hidden>
+    <div class="modal wide-modal">
+      <div class="modal-header"><div><p class="eyebrow">CHALLENGE TRACKER</p><h2 id="challengeModalTitle">Challenge</h2></div><button class="close-btn" data-close="challengeModal">×</button></div>
+      <div id="challengeDetail"></div>
+    </div>
+  </div>
+
+  <!-- Settings -->
+  <div class="modal-backdrop" id="settingsModal" hidden>
+    <div class="modal">
+      <div class="modal-header"><div><p class="eyebrow">PREFERENCES</p><h2>Settings & data</h2></div><button class="close-btn" data-close="settingsModal">×</button></div>
+      <div class="settings-group"><h3>Appearance</h3><div class="form-row"><button class="secondary-btn" id="lightMode">☀ Light</button><button class="secondary-btn" id="darkMode">☾ Dark</button></div></div>
+      <div class="settings-group"><h3>Notifications</h3><div class="toggle-row"><div><strong>Allow reminders</strong><span class="muted small">Android notification permission required</span></div><label class="switch"><input type="checkbox" id="globalNotifications" checked><span></span></label></div><button class="secondary-btn full-btn" id="enableNotifications">Enable notifications</button><p class="muted tiny">Android reminders are scheduled on this device. Allow notifications and exact alarms when asked. Battery restrictions may still delay delivery.</p></div>
+      <div class="settings-group"><h3>Backup & restore</h3><p class="muted small">Export a backup file regularly. Importing a backup replaces the current data on this device.</p><div class="form-row"><button class="secondary-btn" id="exportData">↑ Export data</button><button class="secondary-btn" id="importData">↓ Import data</button></div><input type="file" id="importFile" accept="application/json,.json" hidden></div>
+      <div class="settings-group"><h3>Data</h3><button class="danger-btn full-btn" id="resetData">Reset all app data</button></div>
+      <div class="modal-actions"><button type="button" class="primary-btn full-btn" data-close="settingsModal">Done</button></div>
+    </div>
+  </div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
